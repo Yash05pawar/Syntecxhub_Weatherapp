@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .weather-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .weather-card h1 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        .search-box button {
+            padding: 10px 15px;
+            border: none;
+            background: #4facfe;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .search-box button:hover {
+            background: #3a8dde;
+        }
+
+        .weather-info img {
+            width: 80px;
+        }
+
+        .temp {
+            font-size: 40px;
+            color: #ff7a18;
+            margin: 10px 0;
+        }
+
+        .city {
+            font-size: 22px;
+            color: #333;
+        }
+
+        .details {
+            margin-top: 10px;
+            color: #555;
+        }
+
+        @media (max-width: 400px) {
+            .weather-card {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="weather-card">
+        <h1>🌦️ Weather App</h1>
+
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="Enter city name">
+            <button onclick="getWeather()">Search</button>
+        </div>
+
+        <div class="weather-info" id="weatherInfo">
+            <p class="city">Search a city 🌍</p>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = "4866c423fb4a002a5a4646eb3c1853ce"; // 🔑 Replace with your API key
+
+        async function getWeather() {
+            const city = document.getElementById("cityInput").value;
+
+            if (city === "") {
+                alert("Please enter city name");
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`
+                );
+
+                const data = await response.json();
+
+                if (data.cod === "404") {
+                    document.getElementById("weatherInfo").innerHTML = `<p>City not found ❌</p>`;
+                    return;
+                }
+
+                const weatherHTML = `
+                    <img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png">
+                    <div class="temp">${Math.round(data.main.temp)}°C</div>
+                    <div class="city">${data.name}</div>
+                    <div class="details">
+                        <p>🌤️ ${data.weather[0].description}</p>
+                        <p>💧 Humidity: ${data.main.humidity}%</p>
+                    </div>
+                `;
+
+                document.getElementById("weatherInfo").innerHTML = weatherHTML;
+
+            } catch (error) {
+                console.error(error);
+                alert("Error fetching weather data");
+            }
+        }
+    </script>
+
+</body>
+</html>
